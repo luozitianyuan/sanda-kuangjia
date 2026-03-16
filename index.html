@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实战营三大框架与SABCD五档体系</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-card-hover: #1a1a26;
+  --bg-elevated: #1e1e2e;
+  --text-primary: #e8e6e3;
+  --text-secondary: #9a9a9a;
+  --text-muted: #5a5a6a;
+  --accent-gold: #d4a853;
+  --accent-gold-dim: #b8923a;
+  --accent-amber: #e8a849;
+  --accent-purple: #9b7bea;
+  --accent-blue: #5b8dee;
+  --accent-green: #5bbd7a;
+  --accent-red: #e85d5d;
+  --accent-cyan: #5bc4c4;
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-glow: rgba(212,168,83,0.2);
+  --gradient-gold: linear-gradient(135deg, #d4a853, #e8c06a);
+  --gradient-purple: linear-gradient(135deg, #7b5bea, #9b7bea);
+  --gradient-blue: linear-gradient(135deg, #4b7dee, #5b9dee);
+  --gradient-green: linear-gradient(135deg, #3bad5a, #5bbd7a);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  --shadow-glow-gold: 0 0 40px rgba(212,168,83,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', sans-serif;
+  font-weight: 400;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════ NOISE TEXTURE ═══════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ═══════════════ NAVIGATION ═══════════════ */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--border-subtle);
+  transform: translateY(-100%);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+nav.visible { transform: translateY(0); }
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+
+.nav-link {
+  white-space: nowrap;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.25s;
+  letter-spacing: 0.02em;
+}
+.nav-link:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+.nav-link.active { color: var(--accent-gold); background: rgba(212,168,83,0.1); }
+
+/* ═══════════════ HERO ═══════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(212,168,83,0.08) 0%, transparent 60%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  color: var(--accent-gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+
+.hero h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 900;
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #e8e6e3 30%, #d4a853 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s forwards;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.8;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 56px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-num {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--accent-gold);
+  line-height: 1;
+}
+
+.hero-stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  letter-spacing: 0.05em;
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 0.8s 1s forwards;
+}
+
+.hero-scroll span {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.15em;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--accent-gold-dim), transparent);
+  animation: scrollPulse 2s infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+/* ═══════════════ SECTIONS ═══════════════ */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 24px;
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+
+.section-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  max-width: 700px;
+  margin-bottom: 56px;
+  line-height: 1.8;
+}
+
+/* ═══════════════ FRAMEWORK 1: 道法术器 ═══════════════ */
+.dao-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dao-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.dao-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.dao-card.open {
+  border-color: rgba(255,255,255,0.12);
+}
+
+.dao-header {
+  display: flex;
+  align-items: center;
+  padding: 24px 32px;
+  gap: 24px;
+}
+
+.dao-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 28px;
+  font-weight: 900;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.dao-card[data-level="道"] .dao-icon {
+  background: linear-gradient(135deg, rgba(212,168,83,0.2), rgba(232,192,106,0.1));
+  color: var(--accent-gold);
+  box-shadow: 0 0 30px rgba(212,168,83,0.15);
+}
+.dao-card[data-level="法"] .dao-icon {
+  background: linear-gradient(135deg, rgba(155,123,234,0.2), rgba(155,123,234,0.1));
+  color: var(--accent-purple);
+}
+.dao-card[data-level="术"] .dao-icon {
+  background: linear-gradient(135deg, rgba(91,141,238,0.2), rgba(91,141,238,0.1));
+  color: var(--accent-blue);
+}
+.dao-card[data-level="器"] .dao-icon {
+  background: linear-gradient(135deg, rgba(91,189,122,0.2), rgba(91,189,122,0.1));
+  color: var(--accent-green);
+}
+
+.dao-info { flex: 1; min-width: 0; }
+
+.dao-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.dao-oneliner {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.dao-meta {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.dao-tag {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.dao-arrow {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.3s;
+}
+
+.dao-card.open .dao-arrow { transform: rotate(180deg); }
+
+.dao-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dao-body-inner {
+  padding: 0 32px 32px;
+}
+
+.dao-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dao-detail-box {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+}
+
+.dao-detail-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.dao-detail-text {
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.dao-benefits-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-gold);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dao-benefits-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--accent-gold);
+  border-radius: 2px;
+}
+
+.dao-benefits {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dao-benefits li {
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.7;
+}
+
+.dao-benefits li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* Insight callout */
+.insight-box {
+  margin-top: 40px;
+  background: linear-gradient(135deg, rgba(212,168,83,0.06), rgba(212,168,83,0.02));
+  border: 1px solid rgba(212,168,83,0.15);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.insight-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--gradient-gold);
+}
+
+.insight-label {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--accent-gold-dim);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.insight-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--text-primary);
+}
+
+/* ═══════════════ FRAMEWORK 2: 四维 ═══════════════ */
+.dim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.dim-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.35s;
+}
+
+.dim-card:hover {
+  border-color: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.dim-card.open { transform: none; }
+
+.dim-top {
+  padding: 28px 28px 20px;
+}
+
+.dim-emoji {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.dim-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.dim-def {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.dim-metric {
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  display: inline-block;
+}
+
+.dim-metric strong {
+  color: var(--text-secondary);
+}
+
+.dim-expand-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.dim-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dim-body-inner {
+  padding: 0 28px 28px;
+}
+
+.compound-box {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.compound-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.compound-label.money { color: var(--accent-gold); }
+.compound-label.relation { color: var(--accent-red); }
+.compound-label.influence { color: var(--accent-purple); }
+.compound-label.skill { color: var(--accent-blue); }
+
+.compound-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ═══════════════ FRAMEWORK 3: 能力双栈 ═══════════════ */
+.ability-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.ability-stack {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.ability-stack-header {
+  padding: 28px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ability-stack-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ability-stack-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.ability-item {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.ability-item:last-child { border-bottom: none; }
+.ability-item:hover { background: rgba(255,255,255,0.02); }
+
+.ability-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ability-item-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.ability-item-def {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.ability-item-arrow {
+  color: var(--text-muted);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+
+.ability-item.open .ability-item-arrow { transform: rotate(180deg); }
+
+.ability-detail {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ability-detail-inner {
+  padding-top: 16px;
+}
+
+.ability-measure {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  margin-bottom: 14px;
+  border-left: 3px solid var(--accent-cyan);
+}
+
+/* ═══════════════ SABCD TIERS ═══════════════ */
+.tier-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tier-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.35s;
+  position: relative;
+}
+
+.tier-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 4px 0 0 4px;
+}
+
+.tier-card[data-tier="S"]::before { background: var(--gradient-gold); }
+.tier-card[data-tier="A"]::before { background: var(--gradient-purple); }
+.tier-card[data-tier="B"]::before { background: var(--gradient-blue); }
+.tier-card[data-tier="C"]::before { background: var(--gradient-green); }
+.tier-card[data-tier="D"]::before { background: linear-gradient(135deg, #555, #777); }
+
+.tier-card:hover {
+  border-color: rgba(255,255,255,0.1);
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  padding: 24px 32px;
+  gap: 20px;
+}
+
+.tier-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 26px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.tier-card[data-tier="S"] .tier-badge {
+  background: linear-gradient(135deg, rgba(212,168,83,0.25), rgba(232,192,106,0.1));
+  color: var(--accent-gold);
+  box-shadow: 0 0 30px rgba(212,168,83,0.2);
+}
+.tier-card[data-tier="A"] .tier-badge {
+  background: linear-gradient(135deg, rgba(155,123,234,0.25), rgba(155,123,234,0.1));
+  color: var(--accent-purple);
+}
+.tier-card[data-tier="B"] .tier-badge {
+  background: linear-gradient(135deg, rgba(91,141,238,0.25), rgba(91,141,238,0.1));
+  color: var(--accent-blue);
+}
+.tier-card[data-tier="C"] .tier-badge {
+  background: linear-gradient(135deg, rgba(91,189,122,0.25), rgba(91,189,122,0.1));
+  color: var(--accent-green);
+}
+.tier-card[data-tier="D"] .tier-badge {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-muted);
+}
+
+.tier-info { flex: 1; min-width: 0; }
+
+.tier-name {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tier-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.tier-arrow {
+  color: var(--text-muted);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+.tier-card.open .tier-arrow { transform: rotate(180deg); }
+
+.tier-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tier-body-inner {
+  padding: 0 32px 32px;
+}
+
+.tier-vision {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.02);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid;
+  margin-bottom: 24px;
+}
+
+.tier-card[data-tier="S"] .tier-vision { border-color: var(--accent-gold); }
+.tier-card[data-tier="A"] .tier-vision { border-color: var(--accent-purple); }
+.tier-card[data-tier="B"] .tier-vision { border-color: var(--accent-blue); }
+.tier-card[data-tier="C"] .tier-vision { border-color: var(--accent-green); }
+.tier-card[data-tier="D"] .tier-vision { border-color: var(--text-muted); }
+
+.tier-requirements {
+  margin-bottom: 24px;
+}
+
+.tier-req-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.tier-req-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tier-req-list li {
+  font-size: 13px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+.tier-frameworks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.tier-fw-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+}
+
+.tier-fw-label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.tier-fw-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.tier-fw-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ═══════════════ VALUES SECTION ═══════════════ */
+.values-hero {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.values-char {
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(4rem, 10vw, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, #e8c06a 40%, var(--accent-amber) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.15em;
+  margin-bottom: 20px;
+}
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.value-pillar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 32px 28px;
+  text-align: center;
+  transition: all 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+
+.value-pillar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.value-pillar:nth-child(1)::after { background: var(--gradient-gold); }
+.value-pillar:nth-child(2)::after { background: var(--gradient-purple); }
+.value-pillar:nth-child(3)::after { background: var(--gradient-blue); }
+
+.value-pillar:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.value-pillar-icon {
+  font-size: 40px;
+  margin-bottom: 16px;
+}
+
+.value-pillar-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.value-pillar-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.values-warning {
+  background: linear-gradient(135deg, rgba(232,93,93,0.08), rgba(232,93,93,0.02));
+  border: 1px solid rgba(232,93,93,0.2);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-bottom: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.values-warning::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(135deg, var(--accent-red), #ff8080);
+}
+
+.values-warning-title {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--accent-red);
+  margin-bottom: 12px;
+}
+
+.values-warning-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.values-warning-list li {
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding-left: 24px;
+  position: relative;
+  line-height: 1.7;
+}
+
+.values-warning-list li::before {
+  content: '✕';
+  position: absolute;
+  left: 0;
+  color: var(--accent-red);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.wisdom-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.wisdom-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.wisdom-card-label {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--accent-gold-dim);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.wisdom-card-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+
+.wisdom-card-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+  .values-grid { grid-template-columns: 1fr; }
+  .wisdom-cards { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════ SCROLL ANIMATIONS ═══════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════ DIVIDER ═══════════════ */
+.section-divider {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section-divider hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media (max-width: 768px) {
+  .dao-header { padding: 18px 20px; gap: 14px; }
+  .dao-icon { width: 48px; height: 48px; font-size: 22px; }
+  .dao-meta { display: none; }
+  .dao-body-inner { padding: 0 20px 20px; }
+  .dao-detail-grid { grid-template-columns: 1fr; }
+
+  .dim-grid { grid-template-columns: 1fr; }
+  .dim-top { padding: 20px; }
+
+  .ability-container { grid-template-columns: 1fr; }
+
+  .tier-header { padding: 18px 20px; gap: 14px; }
+  .tier-body-inner { padding: 0 20px 20px; }
+  .tier-frameworks { grid-template-columns: 1fr; }
+  .tier-badge { width: 44px; height: 44px; font-size: 20px; }
+
+  .hero-stats { gap: 28px; }
+  .hero-stat-num { font-size: 32px; }
+
+  .insight-box { padding: 20px 24px; }
+}
+
+/* ═══════════════ CUSTOM SCROLLBAR ═══════════════ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-link active">总纲</a>
+    <a href="#framework1" class="nav-link">道法术器</a>
+    <a href="#framework2" class="nav-link">四维收获</a>
+    <a href="#framework3" class="nav-link">能力双栈</a>
+    <a href="#tiers" class="nav-link">SABCD五档</a>
+    <a href="#values" class="nav-link">真善美</a>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-label">8天实战营 · 完整体系</div>
+  <h1>三大框架<br>与SABCD五档体系</h1>
+  <p class="hero-sub">一个游戏设计者和超级玩家，把整个实战营的规则、攻略、奖励全部摊开给你看。看了的人赢在起跑线，没看的人——损失惨重。</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">3</div>
+      <div class="hero-stat-label">核心框架</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">5</div>
+      <div class="hero-stat-label">成长档位</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">8</div>
+      <div class="hero-stat-label">实战天数</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>向下探索</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════ FRAMEWORK 1: 道法术器 ═══════════════ -->
+<div class="section-divider"><hr></div>
+<section class="section" id="framework1">
+  <div class="reveal">
+    <div class="section-label">FRAMEWORK 01</div>
+    <h2 class="section-title">道 · 法 · 术 · 器</h2>
+    <p class="section-desc">越往上越稳定、越可迁移。你学到的「道」受益终身，任何赛道都成立。你学到的「器」随时会过时，但没关系——因为上面三层在，换个工具就行了。</p>
+  </div>
+
+  <div class="dao-grid">
+    <!-- 道 -->
+    <div class="dao-card reveal reveal-delay-1" data-level="道">
+      <div class="dao-header">
+        <div class="dao-icon">道</div>
+        <div class="dao-info">
+          <div class="dao-name">道 · 底层规律 / 本质</div>
+          <div class="dao-oneliner">为什么这件事存在</div>
+        </div>
+        <div class="dao-meta">
+          <span class="dao-tag">几乎不变</span>
+          <span class="dao-tag">任何赛道通用</span>
+        </div>
+        <div class="dao-arrow">▾</div>
+      </div>
+      <div class="dao-body">
+        <div class="dao-body-inner">
+          <div class="dao-detail-grid">
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">实战营中的例子</div>
+              <div class="dao-detail-text">「人在关键决策点需要信息差和确定感」「利他即利己不是口号，是商业的底层操作系统」</div>
+            </div>
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">可迁移性</div>
+              <div class="dao-detail-text">任何赛道都成立，几乎所有的交易都成立。换行业、换产品、换平台——道不变。</div>
+            </div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>真正理解「利他即利己」不是口号，是商业的底层操作系统</li>
+            <li>理解私域的本质不是卖货，是经营信任</li>
+            <li>理解所有交易的底层逻辑——价值交换</li>
+            <li>这些认知一旦打通，受益终身，任何赛道都成立，几乎所有的交易都成立</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 法 -->
+    <div class="dao-card reveal reveal-delay-2" data-level="法">
+      <div class="dao-header">
+        <div class="dao-icon">法</div>
+        <div class="dao-info">
+          <div class="dao-name">法 · 原则 / 方法论</div>
+          <div class="dao-oneliner">做这件事的指导思想</div>
+        </div>
+        <div class="dao-meta">
+          <span class="dao-tag">偶尔调整</span>
+          <span class="dao-tag">同类业务通用</span>
+        </div>
+        <div class="dao-arrow">▾</div>
+      </div>
+      <div class="dao-body">
+        <div class="dao-body-inner">
+          <div class="dao-detail-grid">
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">实战营中的例子</div>
+              <div class="dao-detail-text">「用免费价值建立信任，再用稀缺性转化」「先种草后成交，不销而销」</div>
+            </div>
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">可迁移性</div>
+              <div class="dao-detail-text">同类业务通用——换产品大概率能复用。今天用在蓝哥项目上，明天换个IP依然有效。</div>
+            </div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>掌握一套完整的私域裂变发售、私域裂变运营的方法论</li>
+            <li>如何帮一个IP做冷启动</li>
+            <li>如何帮一个有积累的IP做到厚积薄发、二次爆发</li>
+            <li>掌握私域两大场景（朋友圈、私聊）的多种核心玩法</li>
+            <li>怎么构建自己的影响力，怎么成为一个私域IP</li>
+            <li>怎么积累自己的1000个铁粉</li>
+            <li>怎么成为一个值得别人信任的人</li>
+            <li>怎么把自己卖出高价，怎么把别人卖出高价</li>
+            <li>掌握营销的底层逻辑</li>
+            <li>学到做私域需要的几乎所有方法</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 术 -->
+    <div class="dao-card reveal reveal-delay-3" data-level="术">
+      <div class="dao-header">
+        <div class="dao-icon">术</div>
+        <div class="dao-info">
+          <div class="dao-name">术 · 策略 / 打法</div>
+          <div class="dao-oneliner">具体怎么做</div>
+        </div>
+        <div class="dao-meta">
+          <span class="dao-tag">经常变</span>
+          <span class="dao-tag">场景绑定</span>
+        </div>
+        <div class="dao-arrow">▾</div>
+      </div>
+      <div class="dao-body">
+        <div class="dao-body-inner">
+          <div class="dao-detail-grid">
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">实战营中的例子</div>
+              <div class="dao-detail-text">「8天实战营+裂变+联盟直播三段式发售」「朋友圈五种内容方向」「私戳坦诚群发+选择题」</div>
+            </div>
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">可迁移性</div>
+              <div class="dao-detail-text">和场景强绑定——换平台可能要调整。但有了道和法，术的更新迭代会非常快。</div>
+            </div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>朋友圈发什么、怎么发、什么节奏</li>
+            <li>私戳怎么开口、怎么跟进、怎么回马枪</li>
+            <li>种草怎么做到让对方感受到你在帮他</li>
+            <li>全部熟练，能根据不同场景灵活运用</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 器 -->
+    <div class="dao-card reveal reveal-delay-4" data-level="器">
+      <div class="dao-header">
+        <div class="dao-icon">器</div>
+        <div class="dao-info">
+          <div class="dao-name">器 · 工具 / 载体</div>
+          <div class="dao-oneliner">用什么东西做</div>
+        </div>
+        <div class="dao-meta">
+          <span class="dao-tag">随时换</span>
+          <span class="dao-tag">纯工具层</span>
+        </div>
+        <div class="dao-arrow">▾</div>
+      </div>
+      <div class="dao-body">
+        <div class="dao-body-inner">
+          <div class="dao-detail-grid">
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">实战营中的例子</div>
+              <div class="dao-detail-text">这次实战营你们接触到的主要是AI的使用方法、AI提示词、SOP模板等。当然还有伙伴猫、企微、直播间、海报。</div>
+            </div>
+            <div class="dao-detail-box">
+              <div class="dao-detail-label">可迁移性</div>
+              <div class="dao-detail-text">纯工具层——今天用A明天换B，不影响上层。工具随时会过时，但你会用工具的能力不会丢。</div>
+            </div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>AI提示词、SOP、智能体全部跑通</li>
+            <li>不只是会用别人给的模板，而是自己能根据新场景调整和创造新的工具</li>
+            <li>掌握使用AI工具的底层方法论，为自己人生解决任何问题借用上AI的智能，为自己提高效率</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-box reveal">
+    <div class="insight-label">核心洞察</div>
+    <div class="insight-text">掌握了道和法，往下面的术和器，你自己更新迭代的速度就能非常快，也会比较轻松。道和法是根基，术和器只是树叶——根基深了，叶子换得再快也不怕。</div>
+  </div>
+</section>
+
+<!-- ═══════════════ FRAMEWORK 2: 四维收获 ═══════════════ -->
+<div class="section-divider"><hr></div>
+<section class="section" id="framework2">
+  <div class="reveal">
+    <div class="section-label">FRAMEWORK 02</div>
+    <h2 class="section-title">钱 · 关系 · 影响力 · 技能</h2>
+    <p class="section-desc">四个维度衡量你的成长，每一个维度都有复利效应——时间越长，回报越大。</p>
+  </div>
+
+  <div class="dim-grid">
+    <!-- 钱 -->
+    <div class="dim-card reveal reveal-delay-1">
+      <div class="dim-top">
+        <div class="dim-emoji">💰</div>
+        <div class="dim-name">钱</div>
+        <div class="dim-def">财富、购买力有没有增长</div>
+        <div class="dim-metric"><strong>衡量：</strong>你能赚到的钱变多了吗？你掌握的赚钱能力变强了吗？</div>
+      </div>
+      <div class="dim-expand-indicator">
+        <span>查看复利 + 盘点</span>
+        <span>▾</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-body-inner">
+          <div class="compound-box">
+            <div class="compound-label money">复利效应</div>
+            <div class="compound-text">购买力跑赢通胀，钱生钱。掌握了赚钱的能力，这个能力本身就是复利——你学会了卖免费门票，下次卖付费产品也能用同一套方法。一旦有了第一笔钱，就能用钱去撬动更多的钱、更好的资源。而且你积累的客户、积累的信任，未来都能再次转化。</div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>这次8天实战卖的是蓝哥大场直播分享的免费门票，或者说种草的是蓝哥这个人、这个品牌</li>
+            <li>你能不能把这个你认可的、你从中收获过非常多东西的品牌，成功地种草、安利、推广出去</li>
+            <li>虽然不直接赚钱，但你练的是「卖」的底层能力——知道怎么挖需求、怎么匹配价值、怎么促成行动</li>
+            <li>这个能力迁移到任何付费产品上，直接能赚钱</li>
+            <li>达到一定标准可以拿回128元押金</li>
+            <li>表现优秀可以获得现金红包奖励</li>
+            <li>获得价值数千到数万元的课程、咨询、私教等福利（蓝哥1v1咨询、生姜私域课、锦成AI私教等）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关系 -->
+    <div class="dim-card reveal reveal-delay-2">
+      <div class="dim-top">
+        <div class="dim-emoji">🤝</div>
+        <div class="dim-name">关系</div>
+        <div class="dim-def">有没有建立深度连接——不是认识了一堆人但没一个靠得上</div>
+        <div class="dim-metric"><strong>衡量：</strong>有多少人是真的聊过、帮过、对方记得你、你需要的时候靠得上的？</div>
+      </div>
+      <div class="dim-expand-indicator">
+        <span>查看复利 + 盘点</span>
+        <span>▾</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-body-inner">
+          <div class="compound-box">
+            <div class="compound-label relation">复利效应</div>
+            <div class="compound-text">留在你私域里的人能再次触达、再次合作。今天你帮了一个朋友推荐好东西，下次他有好东西也会想到你。好关系会介绍新关系——你的人脉是指数增长的。而且深度关系带来的机会是完全不可预测的——合伙人、贵人、人生战友，都从一次真诚的链接开始。</div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>在实战营里面大量实战，且把自己的经验和教训都分享出来，让更多的战友获益、获取到巨大的价值</li>
+            <li>成为实战营的圈红，获得所有导师的青睐和关注</li>
+            <li>对外激活或加深和很多朋友的关系，重新让他们认识到你的价值</li>
+            <li>获得蓝哥、生姜、锦成等一系列导师的支持和认可，以及站台</li>
+            <li>收获自己的深度战友，甚至是人生战友、合伙人</li>
+            <li>和大量朋友建立有质量的深度连接——不是点赞之交，是真的聊过、帮过、对方记得你</li>
+            <li>在实战营内部和队友、组长、甚至老师建立更深的连接</li>
+            <li>表现突出可获得导师连麦站台、专属答谢海报等背书资源</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 影响力 -->
+    <div class="dim-card reveal reveal-delay-3">
+      <div class="dim-top">
+        <div class="dim-emoji">📡</div>
+        <div class="dim-name">影响力</div>
+        <div class="dim-def">调动人、财、物的能力有没有在增长</div>
+        <div class="dim-metric"><strong>衡量：</strong>你说一句话，有多少人愿意听？你发一条朋友圈，有多少人会看、会行动？</div>
+      </div>
+      <div class="dim-expand-indicator">
+        <span>查看复利 + 盘点</span>
+        <span>▾</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-body-inner">
+          <div class="compound-box">
+            <div class="compound-label influence">复利效应</div>
+            <div class="compound-text">调动资源的能力持续增长。你的一句话能撬动越来越多的人和钱。影响力高的人，机会会主动找上门——合作、邀请、站台，都不需要你主动争取。而且影响力可以跨圈传递——你在一个圈子出圈了，其他圈子也会注意到你。</div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>在你目前所处的圈子里面获得一定的声望——要么大家认可你的价值，要么大家认可你的潜力</li>
+            <li>让你直接在你的朋友圈里出圈</li>
+            <li>开始有人主动来问你问题、找你聊天</li>
+            <li>在社群里成为被大家认识的人</li>
+            <li>你说话开始有人听了</li>
+            <li>获得「影响力大使」等称号和专属证书，成为官方认可的标杆</li>
+            <li>获得专属答谢海报，导师帮你做个人品牌背书</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 技能 -->
+    <div class="dim-card reveal reveal-delay-4">
+      <div class="dim-top">
+        <div class="dim-emoji">⚡</div>
+        <div class="dim-name">技能</div>
+        <div class="dim-def">能解决的问题有没有变多、变难</div>
+        <div class="dim-metric"><strong>衡量：</strong>你以前搞不定的事，现在能搞定了吗？你能解决的问题的难度和范围有没有扩大？</div>
+      </div>
+      <div class="dim-expand-indicator">
+        <span>查看复利 + 盘点</span>
+        <span>▾</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-body-inner">
+          <div class="compound-box">
+            <div class="compound-label skill">复利效应</div>
+            <div class="compound-text">写作、演讲、销售、搞流量——一旦学会终身可用。而且技能之间会叠加（跨界复利），你会销售又会搞流量，价值不是1+1=2，是后面加一个零。技能还能迁移——你学会了在私域卖免费门票，未来卖付费课程、卖咨询、卖服务，底层方法一模一样。</div>
+          </div>
+          <div class="dao-benefits-title">盘点 · 你能获得什么</div>
+          <ul class="dao-benefits">
+            <li>搞流量——私域获客完整方法论</li>
+            <li>搞销售——从不敢开口到自然成交</li>
+            <li>产品——你是否有精力和野心去拆解并掌握如何做社群、做小实战营</li>
+            <li>AI运用——从会用豆包聊天到能解决实际问题</li>
+            <li>基础商业技能全部入门并有实战验证</li>
+            <li>而且这些技能会叠加——跨界复利</li>
+            <li>获得私域裂变发售操盘全套SOP（即拿即用）</li>
+            <li>获得AI工具箱和AI使用精华合集</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FRAMEWORK 3: 能力双栈 ═══════════════ -->
+<div class="section-divider"><hr></div>
+<section class="section" id="framework3">
+  <div class="reveal">
+    <div class="section-label">FRAMEWORK 03</div>
+    <h2 class="section-title">个人基础能力 + 工具运用能力</h2>
+    <p class="section-desc">基础能力长在你身上，工具能力帮你放大。两者叠加，就是你的综合战斗力。</p>
+  </div>
+
+  <div class="ability-container">
+    <!-- 基础能力 -->
+    <div class="ability-stack reveal reveal-delay-1">
+      <div class="ability-stack-header">
+        <div class="ability-stack-title">个人基础能力</div>
+        <div class="ability-stack-desc">不依赖任何特定工具，长在你身上的能力</div>
+      </div>
+
+      <div class="ability-item" data-ability="traffic">
+        <div class="ability-item-header">
+          <div>
+            <div class="ability-item-name">搞定流量</div>
+            <div class="ability-item-def">能让别人给你花注意力、让人知道你、找到你、关注你、信任你</div>
+          </div>
+          <div class="ability-item-arrow">▾</div>
+        </div>
+        <div class="ability-detail">
+          <div class="ability-detail-inner">
+            <div class="ability-measure"><strong>衡量：</strong>你能触达多少人？多少人愿意进入你的私域？</div>
+            <div class="dao-benefits-title">盘点</div>
+            <ul class="dao-benefits">
+              <li>掌握私域获客完整玩法和链路：朋友圈种草→私戳触达→社群运营</li>
+              <li>知道流量从哪来、怎么接、怎么养私域</li>
+              <li>能够举一反三，知道不同身份的人私域应该怎么做</li>
+              <li>聚焦私域，因为这个是更容易出结果的</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ability-item" data-ability="sales">
+        <div class="ability-item-header">
+          <div>
+            <div class="ability-item-name">搞定销售</div>
+            <div class="ability-item-def">能让别人愿意为你付费</div>
+          </div>
+          <div class="ability-item-arrow">▾</div>
+        </div>
+        <div class="ability-detail">
+          <div class="ability-detail-inner">
+            <div class="ability-measure"><strong>衡量：</strong>你推荐的东西（人或物），多少人愿意看、愿意买、愿意付出代价？</div>
+            <div class="dao-benefits-title">盘点</div>
+            <ul class="dao-benefits">
+              <li>从「我不好意思开口」到「我能自然地把一个东西推荐给别人，让对方感受到我在帮他」</li>
+              <li>掌握种草式销售的核心心法和具体话术</li>
+              <li>掌握在私域卖产品的底层逻辑、方法和能力</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ability-item" data-ability="product">
+        <div class="ability-item-header">
+          <div>
+            <div class="ability-item-name">搞定产品</div>
+            <div class="ability-item-def">能理解什么是好产品、怎么包装、怎么交付</div>
+          </div>
+          <div class="ability-item-arrow">▾</div>
+        </div>
+        <div class="ability-detail">
+          <div class="ability-detail-inner">
+            <div class="ability-measure"><strong>衡量：</strong>你能不能看出一个产品好在哪、不好在哪？你能不能把一个东西讲清楚它的价值？</div>
+            <div class="dao-benefits-title">盘点</div>
+            <ul class="dao-benefits">
+              <li>通过观察整个发售流程，理解一个产品是怎么被设计、包装、定价、交付的</li>
+              <li>知道好产品该是什么样——简洁、优雅、方便，符合用户直觉——让用户满意</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 工具运用能力 -->
+    <div class="ability-stack reveal reveal-delay-2">
+      <div class="ability-stack-header">
+        <div class="ability-stack-title">工具运用能力</div>
+        <div class="ability-stack-desc">借助外部工具放大你基础能力的能力 · 本次聚焦AI</div>
+      </div>
+
+      <div class="ability-item" data-ability="ai">
+        <div class="ability-item-header">
+          <div>
+            <div class="ability-item-name">AI运用</div>
+            <div class="ability-item-def">能用AI帮自己解决实际问题，不只是玩</div>
+          </div>
+          <div class="ability-item-arrow">▾</div>
+        </div>
+        <div class="ability-detail">
+          <div class="ability-detail-inner">
+            <div class="ability-measure"><strong>衡量：</strong>你能不能用AI让你获得钱、关系、影响力、技能？</div>
+            <div class="dao-benefits-title">盘点</div>
+            <ul class="dao-benefits">
+              <li>从「不会写提示词」→「能用AI生成朋友圈文案和私戳话术」→「能根据新场景自己设计AI工作流解决商业问题」</li>
+              <li>不再是工具的使用者，而是工具的驾驭者</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual insight for this section -->
+      <div style="padding: 28px; border-top: 1px solid var(--border-subtle);">
+        <div class="insight-box" style="margin: 0;">
+          <div class="insight-label">基础能力 × 工具能力</div>
+          <div class="insight-text" style="font-size: 15px;">基础能力决定你的下限，工具能力决定你的上限。只有基础能力没有AI，你靠勤奋取胜。只有AI没有基础能力，你是空中楼阁。两者叠加——这才是真正的降维打击。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SABCD TIERS ═══════════════ -->
+<div class="section-divider"><hr></div>
+<section class="section" id="tiers">
+  <div class="reveal">
+    <div class="section-label">PERFORMANCE TIERS</div>
+    <h2 class="section-title">SABCD 五档成长体系</h2>
+    <p class="section-desc">做到什么程度，你能够获得什么——每个档位都有对应的行动标准和收获。给自己定个目标，然后全力以赴。</p>
+  </div>
+
+  <div class="tier-grid">
+    <!-- S档 -->
+    <div class="tier-card reveal reveal-delay-1" data-tier="S">
+      <div class="tier-header">
+        <div class="tier-badge">S</div>
+        <div class="tier-info">
+          <div class="tier-name">S档 · 飞跃级</div>
+          <div class="tier-subtitle">每个维度都进化，人生获得一次飞跃般的成长</div>
+        </div>
+        <div class="tier-arrow">▾</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-body-inner">
+          <div class="tier-vision">S档的人，在我看来就是最优秀的人。他在三个框架里面，能获得的东西都是最多的。每一个维度都可以得到进化，可以让他的人生获得一次飞跃般的成长。</div>
+          <div class="tier-requirements">
+            <div class="tier-req-title">做到什么</div>
+            <ul class="tier-req-list">
+              <li>实战数据名列前茅</li>
+              <li>每日高质量朋友圈</li>
+              <li>大量私戳触达</li>
+              <li>深度使用AI</li>
+              <li>作业全部完成</li>
+              <li>帮助队友 · 成为标杆</li>
+            </ul>
+          </div>
+          <div class="tier-frameworks">
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">道法术器</div>
+              <div class="tier-fw-text"><strong>道：</strong>真正理解利他和商业底层逻辑，任何赛道都能用。<strong>法：</strong>掌握私域裂变运营完整方法论，能帮IP做冷启动和二次爆发。<strong>术：</strong>朋友圈/私戳/种草全部熟练。<strong>器：</strong>AI工具链全部跑通，掌握底层方法论。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">钱 / 关系 / 影响力 / 技能</div>
+              <div class="tier-fw-text"><strong>钱：</strong>128押金返还 + 现金红包 + 价值数万元的课程和咨询福利（蓝哥1v1深度咨询、生姜战略咨询、锦成AI私教等）。<strong>关系：</strong>获得导师站台和背书，收获深度战友甚至合伙人。<strong>影响力：</strong>获得最高级别「影响力大使」称号+专属证书+答谢海报，在圈子里出圈。<strong>技能：</strong>流量+销售+产品+AI全部掌握，跨界复利拉满。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">基础能力 + AI能力</div>
+              <div class="tier-fw-text"><strong>基础能力：</strong>流量、销售、产品三项都实战过且有显著结果。<strong>AI能力：</strong>从会用到能驾驭，掌握用AI解决任何商业问题的底层方法论。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A档 -->
+    <div class="tier-card reveal reveal-delay-2" data-tier="A">
+      <div class="tier-header">
+        <div class="tier-badge">A</div>
+        <div class="tier-info">
+          <div class="tier-name">A档 · 优秀</div>
+          <div class="tier-subtitle">你明显感觉到自己变了——多维度显著成长</div>
+        </div>
+        <div class="tier-arrow">▾</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-body-inner">
+          <div class="tier-vision">你明显感觉到自己变了——敢跟陌生人聊天了，知道朋友圈怎么发了，AI用起来了。多维度显著成长。</div>
+          <div class="tier-requirements">
+            <div class="tier-req-title">做到什么</div>
+            <ul class="tier-req-list">
+              <li>实战数据优秀</li>
+              <li>每天发朋友圈</li>
+              <li>私戳触达量大</li>
+              <li>AI生成多组内容</li>
+              <li>作业完成度高</li>
+            </ul>
+          </div>
+          <div class="tier-frameworks">
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">道法术器</div>
+              <div class="tier-fw-text"><strong>道：</strong>理解了利他思维，知道为什么这么做。<strong>法：</strong>掌握私域运营的核心方法论。<strong>术：</strong>朋友圈和私戳基本熟练，种草姿势对了。<strong>器：</strong>AI工具会用，能辅助完成实战任务。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">钱 / 关系 / 影响力 / 技能</div>
+              <div class="tier-fw-text"><strong>钱：</strong>128押金返还 + 锦成AI私教咨询 + 生姜商业模式梳理 + 蓝哥正价课名额等福利。<strong>关系：</strong>认识了一批有质量的新朋友，和导师建立了连接。<strong>影响力：</strong>获得「影响力大使」称号+证书，朋友圈有人开始注意到你了。<strong>技能：</strong>流量+销售有实战经验，AI入门。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">基础能力 + AI能力</div>
+              <div class="tier-fw-text"><strong>基础能力：</strong>流量和销售有实战经验且有结果，产品有初步感知。<strong>AI能力：</strong>会写提示词，能用AI辅助写文案和话术。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B档 -->
+    <div class="tier-card reveal reveal-delay-3" data-tier="B">
+      <div class="tier-header">
+        <div class="tier-badge">B</div>
+        <div class="tier-info">
+          <div class="tier-name">B档 · 合格</div>
+          <div class="tier-subtitle">你有实战经验了，不再是纸上谈兵</div>
+        </div>
+        <div class="tier-arrow">▾</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-body-inner">
+          <div class="tier-vision">你有实战经验了，不再是纸上谈兵。虽然不是最猛的，但你真的做了。</div>
+          <div class="tier-requirements">
+            <div class="tier-req-title">做到什么</div>
+            <ul class="tier-req-list">
+              <li>稳定实战数据</li>
+              <li>平均每天有朋友圈</li>
+              <li>有一定量私戳</li>
+              <li>体验过AI工具</li>
+              <li>作业完成度尚可</li>
+            </ul>
+          </div>
+          <div class="tier-frameworks">
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">道法术器</div>
+              <div class="tier-fw-text"><strong>道：</strong>听过，有印象。<strong>法：</strong>知道有一套整体策略。<strong>术：</strong>朋友圈会发了，私戳试过但不太自如。<strong>器：</strong>AI工具体验过，知道能干什么。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">钱 / 关系 / 影响力 / 技能</div>
+              <div class="tier-fw-text"><strong>钱：</strong>128押金返还 + 基础福利包。<strong>关系：</strong>有一些新链接。<strong>影响力：</strong>有一点变化。<strong>技能：</strong>流量有初步感知，销售试过。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">基础能力 + AI能力</div>
+              <div class="tier-fw-text"><strong>基础能力：</strong>流量有初步实战，销售做过但量不大。<strong>AI能力：</strong>知道AI能干什么，试过但还不太会用。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C档 -->
+    <div class="tier-card reveal" data-tier="C">
+      <div class="tier-header">
+        <div class="tier-badge">C</div>
+        <div class="tier-info">
+          <div class="tier-name">C档 · 及格</div>
+          <div class="tier-subtitle">你迈出了第一步，虽然步子不大</div>
+        </div>
+        <div class="tier-arrow">▾</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-body-inner">
+          <div class="tier-vision">你迈出了第一步，虽然步子不大。但任何时候开始都不晚。</div>
+          <div class="tier-requirements">
+            <div class="tier-req-title">做到什么</div>
+            <ul class="tier-req-list">
+              <li>有间歇性实战</li>
+              <li>偶尔发朋友圈或私戳</li>
+            </ul>
+          </div>
+          <div class="tier-frameworks">
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">道法术器</div>
+              <div class="tier-fw-text"><strong>道：</strong>模糊知道有这么个概念。<strong>术：</strong>试过一两次。<strong>器：</strong>基本没用上AI。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">钱 / 关系 / 影响力 / 技能</div>
+              <div class="tier-fw-text"><strong>钱：</strong>基础资料包。<strong>关系：</strong>少量新链接。<strong>影响力：</strong>几乎没变化。<strong>技能：</strong>有一点点感觉。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">基础能力 + AI能力</div>
+              <div class="tier-fw-text"><strong>基���能力：</strong>迈出了第一步。<strong>AI能力：</strong>基本没用上。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D档 -->
+    <div class="tier-card reveal" data-tier="D">
+      <div class="tier-header">
+        <div class="tier-badge">D</div>
+        <div class="tier-info">
+          <div class="tier-name">D档 · 参与</div>
+          <div class="tier-subtitle">你来了，听了很多课，但大部分时间是观众</div>
+        </div>
+        <div class="tier-arrow">▾</div>
+      </div>
+      <div class="tier-body">
+        <div class="tier-body-inner">
+          <div class="tier-vision">你来了，听了很多课，但大部分时间是观众。回到之前说的——输入再多，没有输出就不会有任何改变。一步也比零步强，任何时候开始都不晚。</div>
+          <div class="tier-requirements">
+            <div class="tier-req-title">做到什么</div>
+            <ul class="tier-req-list">
+              <li>主要在听课</li>
+              <li>少量或没有实战</li>
+            </ul>
+          </div>
+          <div class="tier-frameworks">
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">道法术器</div>
+              <div class="tier-fw-text">听了，但没实践就没真懂。术器基本没用上。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">钱 / 关系 / 影响力 / 技能</div>
+              <div class="tier-fw-text">认知有提升，但四个维度几乎没有实质变化。知道有这些东西存在，但没长在自己身上。</div>
+            </div>
+            <div class="tier-fw-card">
+              <div class="tier-fw-label">基础能力 + AI能力</div>
+              <div class="tier-fw-text">知道有这些能力，但没实战所以没获得。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final CTA -->
+  <div class="insight-box reveal" style="margin-top: 48px;">
+    <div class="insight-label">给自己的问题</div>
+    <div class="insight-text">你想成为哪个档位的人？给自己定个目标，然后全力以赴。记住——世界上成功率最高的方式，叫做再做一次。</div>
+  </div>
+</section>
+
+<!-- ═══════════════ VALUES: 真善美 ═══════════════ -->
+<div class="section-divider"><hr></div>
+<section class="section" id="values">
+  <div class="reveal values-hero">
+    <div class="section-label">CORE VALUES</div>
+    <div class="values-char">真 善 美</div>
+    <p class="section-desc" style="margin: 0 auto 0; text-align: center;">我们的商业底线。不是口号，是你能走多远的根基。</p>
+  </div>
+
+  <div class="values-grid">
+    <div class="value-pillar reveal reveal-delay-1">
+      <div class="value-pillar-icon">🔥</div>
+      <div class="value-pillar-title">真</div>
+      <div class="value-pillar-desc">真实地帮助别人，真诚地推荐好东西。你是在帮朋友，不是在完成任务。做真实的自己，说真话，做真事。</div>
+    </div>
+    <div class="value-pillar reveal reveal-delay-2">
+      <div class="value-pillar-icon">💎</div>
+      <div class="value-pillar-title">善</div>
+      <div class="value-pillar-desc">利他即利己——这不是口号，是商业的底层操作系统。只有符合最底层的商业逻辑，你才能有更大的上限、更好的未来。</div>
+    </div>
+    <div class="value-pillar reveal reveal-delay-3">
+      <div class="value-pillar-icon">✨</div>
+      <div class="value-pillar-title">美</div>
+      <div class="value-pillar-desc">让你的行事风格合乎规矩，合乎商业运行的规矩。优雅地做事，有品地成交。美不仅是审美，是做事的方式。</div>
+    </div>
+  </div>
+
+  <div class="values-warning reveal">
+    <div class="values-warning-title">一定不要做的事</div>
+    <ul class="values-warning-list">
+      <li>不要做损人不利己的事情——有些蝇头小利，你短期觉得「损人利己」了，但长期一定是损人不利己的</li>
+      <li>你会失去口碑、你会失去信任、你会失去外界对你的评价、你会社会性死亡</li>
+      <li>不要做歪门邪道</li>
+      <li>不要急功近利</li>
+      <li>不要畏手畏脚</li>
+    </ul>
+  </div>
+
+  <div class="wisdom-cards">
+    <div class="wisdom-card reveal reveal-delay-1">
+      <div class="wisdom-card-label">有勇有谋的人</div>
+      <div class="wisdom-card-text">牛逼的人有勇有谋——既有勇气去实践，又能够用智慧让自己得到好的结果。</div>
+      <div class="wisdom-card-sub">有智慧的人，不会被奖励或自己可能得到的东西冲昏头脑，也不会因为畏惧最差的后果而让自己的脚步停下来。</div>
+    </div>
+    <div class="wisdom-card reveal reveal-delay-2">
+      <div class="wisdom-card-label">最后一定能成功的人</div>
+      <div class="wisdom-card-text">有勇有谋，敢于去实践，又有智慧的人——他们能够看透问题的本质。</div>
+      <div class="wisdom-card-sub">他们能够在实践中不断修正自己，他们能够正确地面对挫折。这8天，做一个有勇有谋的人。</div>
+    </div>
+  </div>
+
+  <div class="insight-box reveal" style="margin-top: 40px;">
+    <div class="insight-label">底线</div>
+    <div class="insight-text">以后大家进入到任何团队、任何企业，或者你以后自己创业——我希望你的商业模式也是真善美。因为这符合商业运行的逻辑，也更符合你的价值观。真善美不是口号，是你能走多远的底线。</div>
+  </div>
+</section>
+
+<div style="height: 120px;"></div>
+
+<script>
+// ═══════════════ NAV VISIBILITY ═══════════════
+const nav = document.getElementById('nav');
+let lastScroll = 0;
+
+window.addEventListener('scroll', () => {
+  const st = window.scrollY;
+  nav.classList.toggle('visible', st > 300);
+  lastScroll = st;
+});
+
+// ═══════════════ NAV ACTIVE STATE ═══════════════
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.section, .hero');
+
+const observerNav = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav-link[href="#${id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-40% 0px -60% 0px' });
+
+sections.forEach(s => { if (s.id) observerNav.observe(s); });
+
+// ═══════════════ SCROLL REVEAL ═══════════════
+const reveals = document.querySelectorAll('.reveal');
+const observerReveal = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+reveals.forEach(el => observerReveal.observe(el));
+
+// ═══════════════ EXPANDABLE CARDS ═══════════════
+function toggleCard(card, bodySelector) {
+  const isOpen = card.classList.contains('open');
+  const body = card.querySelector(bodySelector);
+  if (!body) return;
+
+  if (isOpen) {
+    body.style.maxHeight = '0';
+    card.classList.remove('open');
+  } else {
+    body.style.maxHeight = body.scrollHeight + 'px';
+    card.classList.add('open');
+  }
+}
+
+// 道法术器 cards
+document.querySelectorAll('.dao-card').forEach(card => {
+  card.querySelector('.dao-header').addEventListener('click', () => {
+    toggleCard(card, '.dao-body');
+  });
+});
+
+// 四维 cards
+document.querySelectorAll('.dim-card').forEach(card => {
+  card.addEventListener('click', () => {
+    toggleCard(card, '.dim-body');
+  });
+});
+
+// 能力 items
+document.querySelectorAll('.ability-item').forEach(item => {
+  item.querySelector('.ability-item-header').addEventListener('click', () => {
+    toggleCard(item, '.ability-detail');
+  });
+});
+
+// SABCD tiers
+document.querySelectorAll('.tier-card').forEach(card => {
+  card.querySelector('.tier-header').addEventListener('click', () => {
+    toggleCard(card, '.tier-body');
+  });
+});
+
+// ESC to close all
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.open').forEach(el => {
+      const body = el.querySelector('.dao-body, .dim-body, .ability-detail, .tier-body');
+      if (body) {
+        body.style.maxHeight = '0';
+        el.classList.remove('open');
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
